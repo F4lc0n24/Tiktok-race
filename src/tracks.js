@@ -85,11 +85,16 @@ class Track {
     this.step = this.length / this.samples.length;
   }
 
-  placeItemBlocks() {
+  placeItemBlocks(count = 2) {
     this.itemBlocks = [];
-    const count = 6;
-    for (let i = 1; i <= count; i++) {
-      const idx = Math.floor((i / (count + 1)) * this.samples.length);
+    const total = this.samples.length;
+    const n = Math.max(0, Math.min(count | 0, 12));
+    if (n === 0) return;
+    // Répartition régulière + décalage aléatoire : positions différentes à chaque course
+    const step = Math.floor(total / n);
+    const offset = Math.floor(Math.random() * total);
+    for (let i = 0; i < n; i++) {
+      const idx = (offset + i * step) % total;
       const s = this.samples[idx];
       this.itemBlocks.push({ x: s.x, y: s.y, idx, cooldown: 0 });
     }

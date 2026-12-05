@@ -20,10 +20,12 @@ const DEFAULT_CONFIG = {
   race: {
     laps: 5,
     maxCars: 50,
+    podiumMs: 10000,               // durée du podium AVANT la pause skins/vote
     pauseDurationMs: 20000,        // 20 s entre les courses
     skinChoiceWindowMs: 10000,     // 10 premières secondes : choix du skin
     countdownMs: 3000,
     tapTimeoutMs: 12000,           // sans tapotement pendant 12 s -> voiture éliminée
+    startGraceMs: 20000,           // pas d'élimination pendant les 20 premières secondes de course
     newcomerGraceMs: 5000,         // délai de grâce pour un arrivant en cours de course
     secondCarLevelDivisor: 3,      // voiture 2 = niveau principal / 3 (arrondi sup., min 1)
     levelCapNormal: 50,
@@ -109,7 +111,8 @@ const DEFAULT_CONFIG = {
 
   items: {
     enabled: true,
-    blocksPerTrack: 6,
+    blocksPerTrack: 2,            // boîtes mystère par circuit (placées aléatoirement à chaque course)
+    blockCooldownMs: 12000,       // délai minimal avant qu'une boîte redonne un objet
     lastPlaceLuckBonus: 0.25,     // chance supplémentaire de bon objet pour le dernier
     types: [
       { id: 'turbo',       label: 'Turbo',       weight: 20, durationMs: 4000, multiplier: 1.6 },

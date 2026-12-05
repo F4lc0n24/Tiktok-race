@@ -150,6 +150,7 @@ function showPause(p) {
   if (!p || !p.tracks) return;
   pauseData = p;
   S.race = null;
+  $('#podiumOverlay').classList.add('hidden');
   $('#pauseOverlay').classList.remove('hidden');
   const skinPhase = Date.now() < p.skinEndsAt;
   $('#skinPhase').classList.toggle('hidden', !skinPhase);

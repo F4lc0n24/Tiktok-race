@@ -32,6 +32,7 @@ class Game {
     this.skinVotes = {};
     this.race = null;
     this.pause = null;
+    this.podiumUntil = 0;
     this.env = { weather: 'clear', grip: 1, weatherUntil: 0, obstacleUntil: 0 };
     this.surprise = null;
     this.doubleXpUntil = 0;
@@ -417,6 +418,7 @@ class Game {
 
   // ------------------------------------------------------------------- courses
   startPause() {
+    this.podiumUntil = 0;
     // Tirage de la carte événementielle : jamais deux fois la même de suite
     let evts = eventTracks();
     if (this.cfg.vote.eventMapRepeatAvoid && evts.length > 1 && this.lastEventTrackId) {
@@ -501,6 +503,7 @@ class Game {
 
   startRace(trackId) {
     const track = getTrack(trackId);
+    track.placeItemBlocks(this.cfg.items.blocksPerTrack);
     const maxCars = this.cfg.race.maxCars;
     const cars = [];
     let slot = 0;
@@ -621,7 +624,14 @@ class Game {
       return;
     }
     const r = this.race;
-    if (!r) { if (!this.pause) this.startPause(); return; }
+    if (!r) {
+      if (this.podiumUntil) {
+        if (t < this.podiumUntil) return;
+        this.podiumUntil = 0;
+      }
+      if (!this.pause) this.startPause();
+      return;
+    }
 
     if (r.phase === 'waiting') {
       if (r.cars.length > 0) {
@@ -638,6 +648,7 @@ class Game {
         r.startedAt = t;
         for (const c of r.cars) {
           c.lapStart = t;
+          c.graceUntil = t + this.cfg.race.startGraceMs;
           const p2 = this.players.get(c.playerId);
           if (p2 && p2.pendingBoosts > 0) {
             c.boostUntil = t + p2.pendingBoosts * 3000;
@@ -724,7 +735,7 @@ class Game {
     for (const b of track.itemBlocks) {
       if (b.cooldown > t) continue;
       if (Math.hypot(car.x - b.x, car.y - b.y) < 26 || this.nearTrackPoint(car, track, b.idx, 30)) {
-        b.cooldown = t + 8000;
+        b.cooldown = t + (this.cfg.items.blockCooldownMs || 12000);
         this.grantItem(car, t);
         return;
       }
@@ -865,12 +876,12 @@ class Game {
     this.io.emit('podium', { podium, results, raceCounter: this.raceCounter });
     this.io.emit('boards', this.computeBoards());
     this.race = null;
+    this.podiumUntil = now() + this.cfg.race.podiumMs;
     this.saveNow();
 
     if (this.cycleRaceIndex >= this.cfg.progression.cycleRaces) {
       this.resetCycle();
     }
-    this.startPause();
   }
 
   resetCycle() {
