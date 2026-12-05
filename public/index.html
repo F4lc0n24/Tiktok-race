@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>TikTok Race Live — Vue jeu (OBS)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- ZONE 1 : carrousel des cadeaux (haut) -->
+  <header id="giftZone">
+    <div id="giftTabs">
+      <div class="gtab" data-cat="self">Pour soi</div>
+      <div class="gtab" data-cat="enemy">Ennemis</div>
+      <div class="gtab" data-cat="environment">Environnement</div>
+    </div>
+    <div id="giftList"></div>
+  </header>
+
+  <!-- ZONE 2 : circuit (centre, caméra fixe, tout visible) -->
+  <main id="trackZone">
+    <div id="raceHud">
+      <span id="hudTrack">—</span>
+      <span id="hudLaps">—</span>
+      <span id="hudWeather"></span>
+      <span id="hudRaceCount"></span>
+    </div>
+    <canvas id="track" width="1080" height="1000"></canvas>
+    <div id="toasts"></div>
+
+    <!-- Pause : choix du skin puis vote du circuit -->
+    <div id="pauseOverlay" class="hidden">
+      <div id="pauseTitle">Prochaine course</div>
+      <div id="skinPhase">
+        <div class="phaseLabel">Écrivez 1 à 7 dans le chat pour choisir votre skin</div>
+        <div id="skinGrid"></div>
+      </div>
+      <div id="votePhase" class="hidden">
+        <div class="phaseLabel">Votez pour le circuit : écrivez A, B, C, D ou E</div>
+        <div id="voteGrid"></div>
+      </div>
+      <div id="pauseTimer"></div>
+    </div>
+
+    <!-- Podium -->
+    <div id="podiumOverlay" class="hidden">
+      <div id="podiumTitle">Podium</div>
+      <div id="podiumSteps">
+        <div class="pstep p2"><div class="pname"></div><div class="pcar"></div><div class="pblock">2</div><div class="preward"></div></div>
+        <div class="pstep p1"><div class="pname"></div><div class="pcar"></div><div class="pblock">1</div><div class="preward"></div></div>
+        <div class="pstep p3"><div class="pname"></div><div class="pcar"></div><div class="pblock">3</div><div class="preward"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bandeau inférieur : question (prioritaire) + rappels tapotements/GO -->
+  <section id="bannerZone">
+    <div id="questionBanner" class="hidden">
+      <div id="questionText"></div>
+      <div id="questionTimerWrap"><div id="questionTimerBar"></div></div>
+    </div>
+    <div id="bottomBanner">TAPOTEZ !</div>
+  </section>
+
+  <!-- ZONE 3 : classements (bas) -->
+  <section id="boardZone">
+    <div class="board" id="boardCycle">
+      <h3>Classement général <small id="cycleProgress"></small></h3>
+      <table><tbody></tbody></table>
+    </div>
+    <div class="board" id="boardCurrent">
+      <h3>Course en cours</h3>
+      <table><tbody></tbody></table>
+      <div id="queueBox" class="hidden"><h4>File d'attente</h4><div id="queueList"></div></div>
+    </div>
+    <div class="board" id="boardDaily">
+      <h3>Classement du jour</h3>
+      <table><tbody></tbody></table>
+      <div id="teamBox" class="hidden"><h4>Équipes</h4><div id="teamList"></div></div>
+    </div>
+  </section>
+
+  <!-- Commandes vocales (masquées à la capture : raccourci clavier V) -->
+  <div id="voiceControls">
+    <button id="voiceMute">🔇 Voix coupée (V)</button>
+    <input id="voiceVolume" type="range" min="0" max="100" value="100">
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/voice.js"></script>
+<script src="/js/game.js"></script>
+</body>
+</html>
