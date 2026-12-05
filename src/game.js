@@ -398,7 +398,8 @@ class Game {
               this.getPlayer({ userId: meta.userId, uniqueId: meta.uniqueId, nickname: meta.nickname });
     if (this.participants.has(p.id)) return;
     const maxCars = this.cfg.race.maxCars;
-    if (this.race && this.race.phase === 'racing' && this.race.cars.length < maxCars) {
+    const raceOpen = this.race && (this.race.phase === 'racing' || this.race.phase === 'waiting');
+    if (raceOpen && this.race.cars.length < maxCars) {
       this.addCarToRace(p, true);
       this.say('new_player', 2, `join:${p.id}`, { name: p.nickname });
     } else if (this.race && this.race.cars.length >= maxCars) {
@@ -526,8 +527,10 @@ class Game {
     }
     this.race = {
       trackId: track.id, trackName: track.name, mods: track.mods,
-      laps: this.cfg.race.laps, phase: 'countdown',
-      countdownEndsAt: now() + this.cfg.race.countdownMs,
+      laps: this.cfg.race.laps,
+      // Sans pilote : la course passe en attente et demarre des qu'on rejoint
+      phase: cars.length === 0 ? 'waiting' : 'countdown',
+      countdownEndsAt: cars.length === 0 ? null : now() + this.cfg.race.countdownMs,
       startedAt: null, cars, nextSlot: slot,
       finishedOrder: [], maxDurationMs: 8 * 60 * 1000
     };
@@ -621,6 +624,15 @@ class Game {
     const r = this.race;
     if (!r) { if (!this.pause) this.startPause(); return; }
 
+    if (r.phase === 'waiting') {
+      if (r.cars.length > 0) {
+        r.phase = 'countdown';
+        r.countdownEndsAt = t + this.cfg.race.countdownMs;
+        this.io.emit('race', this.raceView());
+        this.io.emit('raceMeta', this.raceMeta());
+      }
+      return;
+    }
     if (r.phase === 'countdown') {
       if (t >= r.countdownEndsAt) {
         r.phase = 'racing';
@@ -701,7 +713,7 @@ class Game {
     this.io.emit('tick', this.tickView());
 
     const unfinished = r.cars.filter(c => !c.finished && !c.eliminated);
-    if ((unfinished.length === 0 && r.cars.length > 0) || (r.startedAt && t - r.startedAt > r.maxDurationMs)) {
+    if (r.cars.length === 0 || (unfinished.length === 0 && r.cars.length > 0) || (r.startedAt && t - r.startedAt > r.maxDurationMs)) {
       this.finishRace();
     }
   }

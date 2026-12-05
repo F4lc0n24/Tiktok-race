@@ -84,8 +84,14 @@ function applyRace(r) {
   S.race = r;
   S.raceMeta = S.raceMeta && S.raceMeta.trackId === r.trackId ? S.raceMeta : null;
   $('#hudTrack').textContent = r.trackName;
-  $('#pauseOverlay').classList.add('hidden');
   $('#podiumOverlay').classList.add('hidden');
+  if (r.phase === 'waiting') {
+    // Personne n'a rejoint : on garde l'ecran de vote et on attend les pilotes
+    $('#pauseOverlay').classList.remove('hidden');
+    $('#pauseTitle').textContent = 'En attente de pilotes — \u00e9crivez "join" dans le chat !';
+  } else {
+    $('#pauseOverlay').classList.add('hidden');
+  }
   if (r.path) S.currentPath = r.path;
 }
 
