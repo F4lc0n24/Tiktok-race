@@ -131,6 +131,7 @@ io.on('connection', (socket) => {
       ack && ack({ ok: true, added });
       return;
     }
+    game.saveNow(); // les questions éditées survivent au redémarrage
     ack && ack({ ok: true, count: game.adminQuestions.length });
   });
 

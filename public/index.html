@@ -81,14 +81,17 @@
     </div>
   </section>
 
-  <!-- Commandes vocales (masquées à la capture : raccourci clavier V) -->
+  <!-- Commandes vocales + musique (masquées à la capture : raccourcis V et M) -->
   <div id="voiceControls">
     <button id="voiceMute">🔇 Voix coupée (V)</button>
     <input id="voiceVolume" type="range" min="0" max="100" value="100">
+    <button id="musicMute">🎵 Musique coupée (M)</button>
+    <input id="musicVolume" type="range" min="0" max="100" value="16">
   </div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
+<script src="/js/music.js"></script>
 <script src="/js/voice.js"></script>
 <script src="/js/game.js"></script>
 </body>

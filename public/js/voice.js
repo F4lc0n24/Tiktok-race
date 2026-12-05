@@ -49,8 +49,9 @@ const Voice = (() => {
 
   function processQueue() {
     const next = queue.shift();
-    if (!next) { speaking = false; return; }
+    if (!next) { speaking = false; if (window.Music) Music.duck(false); return; }
     speaking = true;
+    if (window.Music) Music.duck(true); // la musique baisse pendant l'annonce
     const u = new SpeechSynthesisUtterance(next.text);
     if (frVoice) u.voice = frVoice;
     u.lang = 'fr-FR';
@@ -71,8 +72,13 @@ const Voice = (() => {
     const toggle = () => {
       muted = !muted;
       btn.textContent = muted ? '🔇 Voix coupée (V)' : '🔊 Voix active (V)';
-      if (muted) speechSynthesis.cancel();
-      else enqueue(1, 'voice_hello', 'Commentateur vocal activé. Bonne course à tous !');
+      if (muted) {
+        speechSynthesis.cancel();
+        if (window.Music) Music.stop();
+      } else {
+        if (window.Music) Music.start();
+        enqueue(1, 'voice_hello', 'Commentateur vocal activé. Bonne course à tous !');
+      }
     };
     btn.addEventListener('click', toggle);
     document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 'v') toggle(); });

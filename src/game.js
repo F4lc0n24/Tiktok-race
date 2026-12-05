@@ -55,6 +55,7 @@ class Game {
   loadPersisted() {
     const s = loadState();
     if (!s) return;
+    if (Array.isArray(s.adminQuestions) && s.adminQuestions.length) this.adminQuestions = s.adminQuestions;
     for (const p of s.players || []) this.players.set(p.id, p);
     this.raceCounter = s.raceCounter || 0;
     this.cycleRaceIndex = s.cycleRaceIndex || 0;
@@ -67,6 +68,7 @@ class Game {
   snapshotState() {
     return {
       players: [...this.players.values()],
+      adminQuestions: this.adminQuestions || null,
       raceCounter: this.raceCounter,
       cycleRaceIndex: this.cycleRaceIndex,
       lastEventTrackId: this.lastEventTrackId,
@@ -419,6 +421,7 @@ class Game {
   // ------------------------------------------------------------------- courses
   startPause() {
     this.podiumUntil = 0;
+    if (this.question) this.closeQuestion(); // pas de question pendant la pause
     // Tirage de la carte événementielle : jamais deux fois la même de suite
     let evts = eventTracks();
     if (this.cfg.vote.eventMapRepeatAvoid && evts.length > 1 && this.lastEventTrackId) {
@@ -914,6 +917,8 @@ class Game {
 
   maybeAskQuestion() {
     if (this.question) return;
+    // Pas de questions pendant le podium ni la pause (skins/vote)
+    if (this.pause || (this.podiumUntil && now() < this.podiumUntil)) return;
     this.rotateDailyIfNeeded();
     const bank = (this.adminQuestions && this.adminQuestions.length ? this.adminQuestions : QUESTIONS).filter(q => !q.disabled);
     if (!bank.length) return;
