@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Admin — TikTok Race Live</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0e1120; color: #e8ebff; padding: 16px; }
+  h1 { color: #ffd54f; margin-bottom: 12px; font-size: 22px; }
+  h2 { font-size: 16px; color: #7de3f2; margin: 14px 0 6px; }
+  #tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { background: #1d2347; padding: 8px 14px; border-radius: 8px 8px 0 0; cursor: pointer; border: 1px solid #39417e; }
+  .tab.active { background: #2a5cd7; }
+  .panel { display: none; background: #151a33; border: 1px solid #39417e; border-radius: 0 10px 10px 10px; padding: 14px; }
+  .panel.active { display: block; }
+  textarea { width: 100%; height: 320px; background: #0d1126; color: #d7ffcf; border: 1px solid #39417e; border-radius: 8px; font-family: monospace; font-size: 13px; padding: 8px; }
+  textarea.small { height: 90px; }
+  input, select { background: #0d1126; color: #fff; border: 1px solid #39417e; border-radius: 6px; padding: 6px 8px; margin: 2px; }
+  button { background: #2a5cd7; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; margin: 3px 2px; }
+  button.red { background: #c0392b; }
+  button.green { background: #1d8a4b; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #262d55; padding: 5px 7px; font-size: 13px; text-align: left; }
+  th { color: #9fb0ff; }
+  .ok { color: #66bb6a; } .ko { color: #ef5350; } .warn { color: #ffd54f; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  #diag div { padding: 2px 0; font-size: 13px; }
+  .giftEdit input { width: 130px; }
+</style>
+</head>
+<body>
+<h1>Panneau administrateur — TikTok Race Live</h1>
+<div id="login" class="row">
+  <input id="pw" type="password" placeholder="Mot de passe admin (si configuré)">
+  <button onclick="login()">Se connecter</button>
+  <span id="loginState"></span>
+</div>
+
+<div id="tabs">
+  <div class="tab active" data-p="pConnect">Connexion TikTok</div>
+  <div class="tab" data-p="pConfig">Configuration</div>
+  <div class="tab" data-p="pGifts">Cadeaux</div>
+  <div class="tab" data-p="pQuestions">Questions</div>
+  <div class="tab" data-p="pPlayers">Joueurs</div>
+  <div class="tab" data-p="pSim">Simulateur (test)</div>
+  <div class="tab" data-p="pDiag">Diagnostics</div>
+</div>
+
+<div class="panel active" id="pConnect">
+  <h2>Compte TikTok LIVE</h2>
+  <div class="row">
+    <input id="username" placeholder="nom d'utilisateur du streamer (sans @)" style="width:280px">
+    <button class="green" onclick="setUsername()">Connecter</button>
+    <button class="red" onclick="setUsername(true)">Déconnecter</button>
+    <span id="ttState"></span>
+  </div>
+  <p style="font-size:12px;color:#9fb0ff;margin-top:6px">
+    Connexion via <code>tiktok-live-connector</code> (WebSocket, sans clé API). Le live doit être EN COURS pour se connecter.
+  </p>
+  <h2>Statut « suit le compte »</h2>
+  <div class="row">
+    <select id="followPolicy">
+      <option value="allow">accepter les non vérifiés (recommandé)</option>
+      <option value="reject">refuser les non vérifiés (strict)</option>
+    </select>
+    <button onclick="saveFollowPolicy()">Enregistrer la règle</button>
+  </div>
+  <div class="row">
+    <input id="manualFollower" placeholder="pseudo à certifier manuellement">
+    <button onclick="addManualFollower()">+ certifier</button>
+  </div>
+  <div id="manualList" style="font-size:13px;color:#9fb0ff"></div>
+</div>
+
+<div class="panel" id="pConfig">
+  <div class="row">
+    <select id="cfgSection">
+      <option value="race">race</option><option value="progression">progression</option>
+      <option value="items">objets</option><option value="questions">questions</option>
+      <option value="vote">vote</option><option value="teams">équipes</option>
+      <option value="surprises">événements surprise</option>
+      <option value="commentary">commentateur (phrases)</option>
+      <option value="banner">bandeaux</option>
+      <option value="tiktok">tiktok</option>
+    </select>
+    <button onclick="loadSection()">Charger</button>
+    <button class="green" onclick="saveSection()">Enregistrer</button>
+    <button onclick="saveSection(true)">Tout enregistrer (JSON complet)</button>
+  </div>
+  <textarea id="cfgJson" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:8px">
+    <button class="red" onclick="resetCycle()">Forcer le reset de cycle maintenant</button>
+    <button onclick="nextRace()">Forcer la fin de course / pause suivante</button>
+    <button onclick="saveNow()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="panel" id="pGifts">
+  <p style="font-size:13px;color:#9fb0ff">Mapping nom de cadeau TikTok → effet. Chaque catégorie est activée en permanence
+  par le serveur ; le carrousel à l'écran n'est qu'visuel.</p>
+  <h2>Pour soi</h2><textarea class="small" id="gSelf" spellcheck="false"></textarea>
+  <h2>Ennemis</h2><textarea class="small" id="gEnemy" spellcheck="false"></textarea>
+  <h2>Environnement</h2><textarea class="small" id="gEnv" spellcheck="false"></textarea>
+  <div class="row"><button class="green" onclick="saveGifts()">Enregistrer les mappings</button><span id="giftState"></span></div>
+</div>
+
+<div class="panel" id="pQuestions">
+  <div class="row">
+    <input id="qQ" placeholder="énoncé" style="width:340px">
+    <input id="qA" placeholder="réponse" style="width:140px">
+    <input id="qAlt" placeholder="variantes (virgules)" style="width:200px">
+    <select id="qDiff"><option>facile</option><option>moyen</option><option>difficile</option></select>
+    <select id="qReward"><option value="boost">boost</option><option value="xp">XP</option></select>
+    <button class="green" onclick="addQuestion()">Ajouter</button>
+  </div>
+  <div class="row">
+    <textarea class="small" id="qImport" placeholder='Import JSON : [{"q":"...","a":"...","alt":["..."]}]' spellcheck="false"></textarea>
+    <button onclick="importQuestions()">Importer</button>
+  </div>
+  <table id="qTable"><thead><tr><th>#</th><th>Question</th><th>Réponse</th><th>Diff.</th><th>Récomp.</th><th>Actions</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="panel" id="pPlayers">
+  <table id="plTable"><thead><tr><th>Pseudo</th><th>Niveau</th><th>XP</th><th>Pièces offertes</th><th>Protection</th><th>Courses</th><th>Victoires</th><th>Vu</th><th>Actions</th></tr></thead><tbody></tbody></table>
+</div>
+
+<div class="panel" id="pSim">
+  <p style="font-size:13px;color:#ffd54f">⚠ Simulateur LOCAL pour tester le jeu sans TikTok. Ces événements ne sont jamais
+  mélangés aux événements TikTok réels dans les diagnostics.</p>
+  <div class="row"><input id="simUser" value="TestPilote" style="width:160px"></div>
+  <div class="row">
+    <input id="simMsg" placeholder="message" style="width:200px" value="go">
+    <button onclick="simChat()">Envoyer chat</button>
+    <button onclick="simJoin()">Rejoindre (join)</button>
+    <button onclick="simFollow()">Simuler follow</button>
+    <button onclick="simLike(10)">+10 likes</button>
+    <button onclick="simLike(200)">+200 likes</button>
+  </div>
+  <div class="row">
+    <select id="simGift"></select>
+    <button onclick="simGift()">Envoyer cadeau</button>
+  </div>
+</div>
+
+<div class="panel" id="pDiag"><div id="diag"></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

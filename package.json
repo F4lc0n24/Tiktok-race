@@ -1,0 +1,23 @@
+{
+  "name": "tiktok-race-live",
+  "version": "1.0.0",
+  "description": "Jeu de course automobile 2D interactif pour TikTok LIVE (vue de dessus, caméra fixe, OBS-ready)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "sim": "node tools/simulate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5",
+    "tiktok-live-connector": "^2.0.4"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "socket.io-client": "^4.8.4"
+  }
+}

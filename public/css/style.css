@@ -1,0 +1,90 @@
+/* Mise en page 1080x1920 (TikTok LIVE vertical), adaptée à OBS. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; background: #0b0d18; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; color: #fff; }
+
+#stage { width: 1080px; height: 1920px; transform-origin: top left; position: relative;
+  background: linear-gradient(180deg, #10132b 0%, #141a3a 55%, #0d1024 100%);
+  display: flex; flex-direction: column; }
+
+/* ---------- ZONE 1 : cadeaux ---------- */
+#giftZone { height: 300px; padding: 18px 24px 0; }
+#giftTabs { display: flex; gap: 12px; }
+.gtab { flex: 1; text-align: center; padding: 12px 0; border-radius: 14px 14px 0 0; font-size: 30px; font-weight: 700;
+  background: #1d2347; opacity: .55; transition: all .3s; }
+.gtab.active { opacity: 1; box-shadow: 0 -4px 18px rgba(90,120,255,.35); }
+.gtab[data-cat="self"].active { background: #2a5cd7; }
+.gtab[data-cat="enemy"].active { background: #c0392b; }
+.gtab[data-cat="environment"].active { background: #1d8a4b; }
+#giftList { height: 200px; border-radius: 0 0 16px 16px; background: #171c3b; padding: 16px 22px;
+  display: flex; flex-wrap: wrap; gap: 14px; align-content: flex-start; overflow: hidden; }
+.gift-chip { background: #232a55; border: 2px solid #39417e; border-radius: 12px; padding: 10px 16px; font-size: 26px; }
+.gift-chip b { color: #ffd54f; font-size: 22px; display: block; }
+
+/* ---------- ZONE 2 : circuit ---------- */
+#trackZone { position: relative; width: 1080px; height: 1040px; }
+#raceHud { position: absolute; top: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 26px;
+  font-size: 28px; font-weight: 700; z-index: 5; text-shadow: 0 2px 4px #000; }
+#hudWeather { color: #7de3f2; }
+#track { position: absolute; top: 40px; left: 0; }
+#toasts { position: absolute; top: 90px; right: 20px; width: 480px; z-index: 6; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: rgba(10,12,30,.85); border-left: 6px solid #ffd54f; padding: 10px 14px; font-size: 26px;
+  border-radius: 8px; animation: toastIn .25s ease-out; }
+@keyframes toastIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Pause / vote */
+#pauseOverlay { position: absolute; inset: 60px 40px; background: rgba(8,10,26,.72); border-radius: 24px;
+  border: 3px solid #39417e; z-index: 10; padding: 20px 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#skinPhase, #votePhase { background: rgba(13,17,38,.85); border-radius: 16px; padding: 12px 18px; }
+#pauseTitle { font-size: 54px; font-weight: 800; color: #ffd54f; }
+.phaseLabel { font-size: 30px; color: #cfd6ff; }
+#skinGrid, #voteGrid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+.skin-card, .vote-card { background: #1d2347; border: 3px solid #39417e; border-radius: 14px; padding: 12px 18px;
+  font-size: 28px; min-width: 200px; text-align: center; }
+.skin-card.locked { opacity: .35; }
+.skin-card canvas { display: block; margin: 0 auto 6px; }
+.vote-card b { color: #ffd54f; }
+.vote-card small { display: block; color: #9fb0ff; font-size: 22px; }
+#pauseTimer { font-size: 46px; font-weight: 800; color: #7de3f2; margin-top: auto; }
+.hidden { display: none !important; }
+
+/* Podium */
+#podiumOverlay { position: absolute; inset: 60px 40px; background: rgba(8,10,26,.8); border-radius: 24px;
+  border: 3px solid #ffd54f; z-index: 11; padding: 26px 40px; display: flex; flex-direction: column; align-items: center; }
+#podiumTitle { font-size: 60px; font-weight: 900; color: #ffd54f; margin-bottom: 10px; }
+#podiumSteps { display: flex; align-items: flex-end; gap: 26px; flex: 1; }
+.pstep { display: flex; flex-direction: column; align-items: center; gap: 8px; animation: rise .8s ease-out; }
+.pstep .pname { font-size: 30px; font-weight: 700; text-align: center; max-width: 260px; }
+.pstep .preward { font-size: 24px; color: #7de3f2; }
+.pstep .pblock { width: 220px; display: flex; align-items: center; justify-content: center; font-size: 70px; font-weight: 900;
+  border-radius: 14px 14px 0 0; }
+.p1 .pblock { height: 260px; background: linear-gradient(180deg, #ffd54f, #b8860b); animation-delay: .1s; }
+.p2 .pblock { height: 200px; background: linear-gradient(180deg, #e0e0e0, #8f8f8f); animation-delay: .35s; }
+.p3 .pblock { height: 160px; background: linear-gradient(180deg, #ffab73, #b26a3c); animation-delay: .6s; }
+@keyframes rise { from { transform: translateY(120px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- bandeaux ---------- */
+#bannerZone { height: 170px; padding: 0 24px; display: flex; flex-direction: column; gap: 10px; }
+#questionBanner { flex: 1; background: linear-gradient(90deg, #2a1a55, #4a2a9a); border: 3px solid #b388ff;
+  border-radius: 14px; padding: 10px 20px; display: flex; flex-direction: column; }
+#questionText { font-size: 30px; font-weight: 700; }
+#questionTimerWrap { height: 10px; background: #221; border-radius: 5px; margin-top: 8px; }
+#questionTimerBar { height: 100%; background: #7de3f2; border-radius: 5px; width: 100%; }
+#bottomBanner { height: 64px; background: #1d2347; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 32px; font-weight: 800; color: #ffd54f; letter-spacing: 1px; }
+
+/* ---------- ZONE 3 : classements ---------- */
+#boardZone { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; padding: 8px 24px 20px; }
+.board { background: #171c3b; border-radius: 16px; padding: 14px 16px; overflow: hidden; }
+.board h3 { font-size: 27px; color: #ffd54f; margin-bottom: 10px; }
+.board h3 small { font-size: 20px; color: #9fb0ff; }
+.board h4 { font-size: 22px; color: #7de3f2; margin: 8px 0 4px; }
+.board table { width: 100%; border-collapse: collapse; }
+.board td { font-size: 24px; padding: 5px 6px; border-bottom: 1px solid #232a55; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+td.pos { color: #9fb0ff; width: 44px; font-weight: 700; }
+td.lvl { color: #7de3f2; width: 70px; text-align: right; }
+tr.elim td { opacity: .4; text-decoration: line-through; }
+#queueList, #teamList { font-size: 22px; color: #cfd6ff; line-height: 1.45; }
+#voiceControls { position: fixed; top: 8px; right: 8px; z-index: 99; display: flex; gap: 8px; opacity: .25; transition: opacity .2s; }
+#voiceControls:hover { opacity: 1; }
+#voiceMute, #musicMute { background: #1d2347; color: #fff; border: 2px solid #39417e; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
