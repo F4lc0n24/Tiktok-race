@@ -17,6 +17,7 @@
     "tiktok-live-connector": "^2.0.4"
   },
   "devDependencies": {
+    "jsdom": "^31.0.1",
     "socket.io-client": "^4.8.4"
   }
 }

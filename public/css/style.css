@@ -32,8 +32,9 @@ html, body { width: 100%; height: 100%; background: #0b0d18; overflow: hidden; f
 @keyframes toastIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Pause / vote */
-#pauseOverlay { position: absolute; inset: 60px 40px; background: rgba(8,10,26,.92); border-radius: 24px;
-  border: 3px solid #39417e; z-index: 10; padding: 30px 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+#pauseOverlay { position: absolute; inset: 60px 40px; background: rgba(8,10,26,.72); border-radius: 24px;
+  border: 3px solid #39417e; z-index: 10; padding: 20px 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#skinPhase, #votePhase { background: rgba(13,17,38,.85); border-radius: 16px; padding: 12px 18px; }
 #pauseTitle { font-size: 54px; font-weight: 800; color: #ffd54f; }
 .phaseLabel { font-size: 30px; color: #cfd6ff; }
 #skinGrid, #voteGrid { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
@@ -47,7 +48,7 @@ html, body { width: 100%; height: 100%; background: #0b0d18; overflow: hidden; f
 .hidden { display: none !important; }
 
 /* Podium */
-#podiumOverlay { position: absolute; inset: 60px 40px; background: rgba(8,10,26,.9); border-radius: 24px;
+#podiumOverlay { position: absolute; inset: 60px 40px; background: rgba(8,10,26,.8); border-radius: 24px;
   border: 3px solid #ffd54f; z-index: 11; padding: 26px 40px; display: flex; flex-direction: column; align-items: center; }
 #podiumTitle { font-size: 60px; font-weight: 900; color: #ffd54f; margin-bottom: 10px; }
 #podiumSteps { display: flex; align-items: flex-end; gap: 26px; flex: 1; }

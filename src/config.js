@@ -31,6 +31,7 @@ const DEFAULT_CONFIG = {
     donorCoinThreshold: 50,        // cumul de pièces offertes pour dépasser le niveau 50
     minLapTimeLevel1: 15.0,        // secondes par tour au niveau 1
     minLapTimeLevel100: 10.0,      // secondes par tour au niveau 100
+    minLapTimeBoost: 7.0,          // jamais plus vite que ça, même full boost
     goBoostMs: 1500,
     goBoostMultiplier: 1.35,
     goCooldownMs: 1000,            // anti-spam GO par joueur

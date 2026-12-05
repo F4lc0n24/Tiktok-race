@@ -424,10 +424,9 @@ class Game {
     }
     const ev = rand(evts);
     this.currentEventTrackId = ev.id;
-    this.votes = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-    this.skinVotes = {};
     this.pause = {
       startedAt: now(),
+      votes: { A: 0, B: 0, C: 0, D: 0, E: 0 },
       endsAt: now() + this.cfg.race.pauseDurationMs,
       skinEndsAt: now() + this.cfg.race.skinChoiceWindowMs,
       eventTrackId: ev.id,
@@ -671,7 +670,7 @@ class Game {
           continue;
         }
       }
-      // vitesse effective
+      // vitesse effective (plafonnée : jamais plus rapide que minLapTimeBoost)
       let mul = 1;
       if (car.boostUntil > t) mul *= car.boostMul;
       if (car.slowUntil > t) mul *= car.slowMul;
@@ -681,7 +680,10 @@ class Game {
         const rank = this.rankCars().indexOf(car);
         if (rank >= Math.max(0, this.rankCars().length - 3)) mul *= 1.25;
       }
-      const speed = this.baseSpeed(car) * mul * (0.85 + 0.15 * grip);
+      mul *= 0.85 + 0.15 * grip;
+      const maxMul = this.lapTimeForLevel(car.level) / (this.cfg.race.minLapTimeBoost || 7);
+      mul = Math.min(mul, maxMul);
+      const speed = this.baseSpeed(car) * mul;
       car.dist += speed * dt;
 
       if (car.dist >= track.length) {

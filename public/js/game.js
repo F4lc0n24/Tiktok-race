@@ -147,6 +147,7 @@ function updateBottomBanner() {
 /* ---------------- pause : skins puis vote ---------------- */
 let pauseData = null;
 function showPause(p) {
+  if (!p || !p.tracks) return;
   pauseData = p;
   S.race = null;
   $('#pauseOverlay').classList.remove('hidden');
@@ -314,6 +315,12 @@ function drawTrack() {
   ctx.fillStyle = th.bg2;
   for (let i = 0; i < 8; i++) ctx.fillRect(0, i * 130 + 60, 1080, 8);
 
+  if (!path || !path.xs.length) {
+    ctx.fillStyle = 'rgba(255,255,255,.65)';
+    ctx.font = 'bold 30px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Chargement du circuit…', 540, 500);
+  }
   if (path && path.xs.length) {
     // bordure
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
@@ -469,3 +476,15 @@ function frame() {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* Affichage des erreurs JS à l'écran (diagnostic en direct) */
+window.addEventListener('error', (e) => {
+  let b = document.getElementById('errBanner');
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'errBanner';
+    b.style.cssText = 'position:fixed;bottom:6px;left:6px;right:6px;background:#7f1d1d;color:#fff;font:14px monospace;padding:6px;border-radius:6px;z-index:999;max-height:80px;overflow:hidden';
+    document.body.appendChild(b);
+  }
+  b.textContent = 'Erreur: ' + e.message;
+});
