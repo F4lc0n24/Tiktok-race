@@ -346,6 +346,8 @@ function drawTrack() {
       ctx.fillRect(-34 + i * 8.5, -8, 8.5, 16);
     }
     ctx.restore();
+    // compteur de tours sur la ligne d'arrivée (+1 à chaque passage d'une voiture)
+    drawLapBoard(x0, y0);
   }
 
   // décors
@@ -373,6 +375,26 @@ function drawTrack() {
   const env = (S.tick && S.tick.env) || {};
   if (env.weather === 'rain') drawRain(0.35);
   if (env.weather === 'storm') { drawRain(0.8); if (Math.random() < 0.03) { ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(0, 0, 1080, 1000); } }
+}
+
+// Panneau "Tour X/N" posé sur la ligne d'arrivée : s'incrémente quand la voiture
+// de tête franchit la ligne (lap +1 côté serveur = distance réelle parcourue).
+function drawLapBoard(x, y) {
+  const laps = (S.raceMeta && S.raceMeta.laps) || (S.tick && S.tick.laps) || 5;
+  let lead = 0;
+  if (S.tick && S.tick.cars && S.tick.cars.length) lead = Math.max(...S.tick.cars.map(c => c.lap || 0));
+  const shown = Math.min(lead + 1, laps);
+  const txt = '🏁 Tour ' + shown + '/' + laps;
+  ctx.font = 'bold 26px Arial';
+  ctx.textAlign = 'center';
+  const w = ctx.measureText(txt).width + 26;
+  const by = Math.max(34, y - 46);
+  ctx.fillStyle = 'rgba(8,10,26,.85)';
+  roundRect(ctx, x - w / 2, by - 24, w, 34, 8); ctx.fill();
+  ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2; roundRect(ctx, x - w / 2, by - 24, w, 34, 8); ctx.stroke();
+  ctx.fillStyle = '#ffd54f';
+  ctx.fillText(txt, x, by);
+  ctx.textAlign = 'left';
 }
 
 function drawRain(alpha) {
@@ -440,7 +462,21 @@ function drawCars() {
       if (fx.type === 'item') { ctx.fillStyle = '#ffd54f'; ctx.font = 'bold 20px Arial'; ctx.fillText('★', p.x, p.y - 30); }
       if (fx.type === 'boost') { ctx.fillStyle = '#ffb300'; ctx.font = 'bold 18px Arial'; ctx.fillText('»', p.x - 28, p.y + 4); }
     }
-    if (!t.eliminated) carLabel(car, p);
+    if (!t.eliminated) {
+      carLabel(car, p);
+      // badge du tour courant de la voiture
+      const laps = (S.raceMeta && S.raceMeta.laps) || (S.tick && S.tick.laps) || 5;
+      const shown = Math.min(t.lap + 1, laps);
+      const txt = 'T' + shown + '/' + laps;
+      ctx.font = 'bold 14px Arial';
+      ctx.textAlign = 'center';
+      const bw = ctx.measureText(txt).width + 12;
+      ctx.fillStyle = 'rgba(8,10,26,.72)';
+      roundRect(ctx, p.x - bw / 2, p.y + 14, bw, 18, 5); ctx.fill();
+      ctx.fillStyle = '#7de3f2';
+      ctx.fillText(txt, p.x, p.y + 27);
+      ctx.textAlign = 'left';
+    }
   }
   S.fx = S.fx.filter(f => f.until >= now2);
 }
