@@ -37,7 +37,8 @@ const DEFAULT_CONFIG = {
     goBoostMs: 1500,
     goBoostMultiplier: 1.35,
     goCooldownMs: 1000,            // anti-spam GO par joueur
-    goMaxPerMinute: 20
+    goMaxPerMinute: 20,
+    goPerRace: 1                   // nombre de GO utilisables par joueur et par course
   },
 
   progression: {

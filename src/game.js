@@ -218,6 +218,17 @@ class Game {
       return;
     }
     this.noteActivity(p.id);
+    // GO limité : goPerRace par joueur et par course
+    if (p.lastGoRace === this.raceCounter) {
+      p.goRaceUses = (p.goRaceUses || 0) + 1;
+    } else {
+      p.lastGoRace = this.raceCounter;
+      p.goRaceUses = 1;
+    }
+    if (p.goRaceUses > (r.goPerRace || 1)) {
+      this.io.emit('toast', { text: `${p.nickname} : GO déjà utilisé pour cette course (${r.goPerRace || 1} par course)`, carId: null });
+      return;
+    }
     const car = this.carOfPlayer(p.id);
     if (car && this.race && this.race.phase === 'racing' && !car.eliminated && !car.finished) {
       car.boostUntil = Math.max(car.boostUntil, t) + r.goBoostMs;
@@ -226,6 +237,7 @@ class Game {
       this.say('go', 3, 'go', { name: p.nickname });
       this.io.emit('toast', { text: `GO ! ${p.nickname} reçoit un boost`, carId: car.uid });
     } else {
+      p.pendingBoosts = (p.pendingBoosts || 0) + 1;
       this.io.emit('toast', { text: `GO de ${p.nickname} enregistré (boost à la prochaine course)`, carId: null });
     }
   }
